@@ -36,7 +36,7 @@ class Effect : public Animatable, public ICollapsible {
     virtual QString effectName() = 0;
     virtual QString effectDescription() { return ""; };
     QJsonObject serialize() override;
-    void deserialize(const QJsonObject &obj) override;
+    void deserialize(const QJsonObject &obj, int fileVersion) override;
 
   signals:
     void collapsedChanged(bool newValue);

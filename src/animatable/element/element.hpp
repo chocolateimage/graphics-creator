@@ -40,7 +40,7 @@ class Element : public Animatable {
     virtual QRect getRawBoundingBox(const FrameInfo &frameInfo);
     QRect getBoundingBox(const FrameInfo &frameInfo);
     QJsonObject serialize() override;
-    void deserialize(const QJsonObject &obj) override;
+    void deserialize(const QJsonObject &obj, int fileVersion) override;
     void addEffect(Effect *effect);
     void insertEffect(Effect *effect, int index);
     void removeEffect(Effect *effect);

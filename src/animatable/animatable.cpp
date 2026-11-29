@@ -53,7 +53,7 @@ QJsonObject Animatable::serializeAnimatable() {
     return obj;
 }
 
-void Animatable::deserialize(const QJsonObject &obj) {
+void Animatable::deserialize(const QJsonObject &obj, int fileVersion) {
     setObjectName(obj["name"].toString());
     QJsonObject propertiesObj = obj["properties"].toObject();
     for (auto property : properties) {
@@ -63,11 +63,12 @@ void Animatable::deserialize(const QJsonObject &obj) {
         }
 
         QJsonObject propertyObj = propertiesObj[key].toObject();
-        property->deserialize(propertyObj);
+        property->deserialize(propertyObj, fileVersion);
     }
 }
 
-void Animatable::deserializeAnimatable(const QJsonObject &obj) {
+void Animatable::deserializeAnimatable(const QJsonObject &obj,
+                                       int fileVersion) {
     QJsonObject propertiesObj = obj["properties"].toObject();
     for (auto property : properties) {
         QString key = QString::fromStdString(property->name);
@@ -76,7 +77,7 @@ void Animatable::deserializeAnimatable(const QJsonObject &obj) {
         }
 
         QJsonObject propertyObj = propertiesObj[key].toObject();
-        property->deserialize(propertyObj);
+        property->deserialize(propertyObj, fileVersion);
         _propertyUpdated(property);
     }
 }

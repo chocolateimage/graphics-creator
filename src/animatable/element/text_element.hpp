@@ -101,7 +101,7 @@ class TextAnimator : public Animatable, public ICollapsible {
     AnimatableRender *createClass() override;
     AnimatableRender *toRender(const FrameInfo &frameInfo) override;
     QJsonObject serialize() override;
-    void deserialize(const QJsonObject &obj) override;
+    void deserialize(const QJsonObject &obj, int fileVersion) override;
     TextElement *textElement;
 
     QString displayName() override;
@@ -143,7 +143,7 @@ class TextElement : public Element {
     AnimatableRender *toRender(const FrameInfo &frameInfo) override;
     QList<TextAnimatorRender *> toRenderAnimators(const FrameInfo &frameInfo);
     QJsonObject serialize() override;
-    void deserialize(const QJsonObject &obj) override;
+    void deserialize(const QJsonObject &obj, int fileVersion) override;
 
     TextLayout layTheTextOut(const FrameInfo &frameInfo);
 

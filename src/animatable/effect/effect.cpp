@@ -30,8 +30,8 @@ QString Effect::displayName() {
     return targetName;
 }
 
-void Effect::deserialize(const QJsonObject &obj) {
-    Animatable::deserialize(obj);
+void Effect::deserialize(const QJsonObject &obj, int fileVersion) {
+    Animatable::deserialize(obj, fileVersion);
     collapsed = obj["collapsed"].toBool();
     enabled = obj["enabled"].toBool(true);
 }

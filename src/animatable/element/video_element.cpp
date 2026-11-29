@@ -32,8 +32,8 @@ QJsonObject VideoElement::serialize() {
     return obj;
 }
 
-void VideoElement::deserialize(const QJsonObject &obj) {
-    Element::deserialize(obj);
+void VideoElement::deserialize(const QJsonObject &obj, int fileVersion) {
+    Element::deserialize(obj, fileVersion);
     frameOffset = obj["frameOffset"].toInt();
 }
 

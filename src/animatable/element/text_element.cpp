@@ -197,12 +197,12 @@ QJsonObject TextAnimator::serialize() {
     return obj;
 }
 
-void TextAnimator::deserialize(const QJsonObject &obj) {
-    Animatable::deserialize(obj);
+void TextAnimator::deserialize(const QJsonObject &obj, int fileVersion) {
+    Animatable::deserialize(obj, fileVersion);
     for (auto selectorJson : obj["selectors"].toArray()) {
         QJsonObject selectorObject = selectorJson.toObject();
         TextAnimatorSelector *selector = new TextAnimatorSelector(this);
-        selector->deserialize(selectorObject);
+        selector->deserialize(selectorObject, fileVersion);
         selectors.append(selector);
     }
 }
@@ -466,12 +466,12 @@ QJsonObject TextElement::serialize() {
     return obj;
 }
 
-void TextElement::deserialize(const QJsonObject &obj) {
-    Element::deserialize(obj);
+void TextElement::deserialize(const QJsonObject &obj, int fileVersion) {
+    Element::deserialize(obj, fileVersion);
     for (auto animatorJson : obj["textAnimators"].toArray()) {
         QJsonObject animatorObject = animatorJson.toObject();
         TextAnimator *animator = new TextAnimator(this);
-        animator->deserialize(animatorObject);
+        animator->deserialize(animatorObject, fileVersion);
         textAnimators.append(animator);
     }
 }

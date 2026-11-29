@@ -1,6 +1,7 @@
 #include "property_button.hpp"
 #include "animatable/element/text_element.hpp"
 #include "gui/property_edit.hpp"
+#include "shared.hpp"
 #include "timeline.hpp"
 #include "timeline_content.hpp"
 #include <QHBoxLayout>
@@ -139,7 +140,7 @@ class ResetUndoCommand : public QUndoCommand {
     FrameInfo frameInfo;
 
     void undo() override {
-        property->deserialize(oldData);
+        property->deserialize(oldData, LATEST_FILE_VERSION);
         property->animatable->_propertyUpdated(property);
     }
     void redo() override {

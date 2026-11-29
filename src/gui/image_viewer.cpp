@@ -7,6 +7,7 @@
 #include "editors/text_element_editor.hpp"
 #include "gui.hpp"
 #include "presets.hpp"
+#include "shared.hpp"
 #include <KMessageBox>
 #include <QApplication>
 #include <QClipboard>
@@ -1293,8 +1294,8 @@ class MoveElementsCommand : public QUndoCommand {
 
     void undo() override {
         for (int i = 0; i < elements.length(); i++) {
-            elements[i]->x.deserialize(olds[i * 2]);
-            elements[i]->y.deserialize(olds[i * 2 + 1]);
+            elements[i]->x.deserialize(olds[i * 2], LATEST_FILE_VERSION);
+            elements[i]->y.deserialize(olds[i * 2 + 1], LATEST_FILE_VERSION);
         }
         scene->selectElements(elements);
         for (auto element : elements) {
@@ -1307,8 +1308,8 @@ class MoveElementsCommand : public QUndoCommand {
             return;
         }
         for (int i = 0; i < elements.length(); i++) {
-            elements[i]->x.deserialize(news[i * 2]);
-            elements[i]->y.deserialize(news[i * 2 + 1]);
+            elements[i]->x.deserialize(news[i * 2], LATEST_FILE_VERSION);
+            elements[i]->y.deserialize(news[i * 2 + 1], LATEST_FILE_VERSION);
         }
         scene->selectElements(elements);
         for (auto element : elements) {
@@ -1343,10 +1344,10 @@ class MoveResizeElementCommand : public QUndoCommand {
     bool didDo{false};
 
     void undo() override {
-        element->x.deserialize(oldX);
-        element->y.deserialize(oldY);
-        element->w.deserialize(oldW);
-        element->h.deserialize(oldH);
+        element->x.deserialize(oldX, LATEST_FILE_VERSION);
+        element->y.deserialize(oldY, LATEST_FILE_VERSION);
+        element->w.deserialize(oldW, LATEST_FILE_VERSION);
+        element->h.deserialize(oldH, LATEST_FILE_VERSION);
         scene->selectElements(scene->selectedElements); // hack
         element->_propertyUpdated(&element->x);
     }
@@ -1355,10 +1356,10 @@ class MoveResizeElementCommand : public QUndoCommand {
             didDo = true;
             return;
         }
-        element->x.deserialize(newX);
-        element->y.deserialize(newY);
-        element->w.deserialize(newW);
-        element->h.deserialize(newH);
+        element->x.deserialize(newX, LATEST_FILE_VERSION);
+        element->y.deserialize(newY, LATEST_FILE_VERSION);
+        element->w.deserialize(newW, LATEST_FILE_VERSION);
+        element->h.deserialize(newH, LATEST_FILE_VERSION);
         scene->selectElements(scene->selectedElements); // hack
         element->_propertyUpdated(&element->x);
     }

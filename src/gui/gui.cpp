@@ -1245,7 +1245,7 @@ void NewMainWindow::pasteSlot() {
     QUndoCommand *command{nullptr};
     for (auto elementValue : array) {
         QJsonObject elementObj = elementValue.toObject();
-        Element *element = loadElementFromJson(elementObj);
+        Element *element = loadElementFromJson(elementObj, LATEST_FILE_VERSION);
         if (!element) {
             continue;
         }
@@ -1266,7 +1266,7 @@ void NewMainWindow::duplicateSlot() {
     QList<Element *> newSelected;
     QUndoCommand *command{nullptr};
     for (auto elementObj : array) {
-        Element *element = loadElementFromJson(elementObj);
+        Element *element = loadElementFromJson(elementObj, LATEST_FILE_VERSION);
         if (!element) {
             continue;
         }
@@ -1339,7 +1339,10 @@ void NewMainWindow::loadFile(const QString &filePath, bool asTemplate) {
     QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
     file.close();
 
-    loadFrom(doc);
+    if (!loadFrom(doc)) {
+        setOpenFilePath("");
+        showWelcome(true);
+    }
 
     if (asTemplate) {
         setWindowModified(true);
@@ -1415,7 +1418,7 @@ void NewMainWindow::setOpenFilePath(const QString &newPath) {
 QJsonDocument NewMainWindow::saveInto() {
     QJsonObject rootObject;
 
-    rootObject["version"] = 1;
+    rootObject["version"] = LATEST_FILE_VERSION;
 
     QJsonObject sceneObject;
     sceneObject["width"] = scene->width;
@@ -1511,6 +1514,16 @@ bool NewMainWindow::loadFrom(const QJsonDocument &document) {
     if (docVersion == -1) {
         return false;
     }
+    if (docVersion > LATEST_FILE_VERSION) {
+        if (KMessageBox::warningContinueCancel(
+                nullptr,
+                "The project's version is newer than your currently installed "
+                "version. Please update or else issues may happen. Are you "
+                "sure you want to continue loading this project?",
+                "Project version too new") != KMessageBox::Continue) {
+            return false;
+        }
+    }
 
     QJsonObject sceneObject = rootObject["scene"].toObject();
     newProject(std::max(1, sceneObject["width"].toInt()),
@@ -1522,7 +1535,7 @@ bool NewMainWindow::loadFrom(const QJsonDocument &document) {
         QSignalBlocker block1(scene);
         for (auto elementValue : sceneObject["elements"].toArray()) {
             QJsonObject elementObj = elementValue.toObject();
-            Element *element = loadElementFromJson(elementObj);
+            Element *element = loadElementFromJson(elementObj, docVersion);
             if (!element) {
                 continue;
             }
@@ -1542,7 +1555,8 @@ bool NewMainWindow::loadFrom(const QJsonDocument &document) {
     return true;
 }
 
-Element *NewMainWindow::loadElementFromJson(const QJsonObject &obj) {
+Element *NewMainWindow::loadElementFromJson(const QJsonObject &obj,
+                                            int fileVersion) {
     QString elementType = obj["elementType"].toString();
     Element *element{nullptr};
     if (elementType == "rectangle") {
@@ -1567,7 +1581,7 @@ Element *NewMainWindow::loadElementFromJson(const QJsonObject &obj) {
         return element;
     }
 
-    element->deserialize(obj);
+    element->deserialize(obj, fileVersion);
     return element;
 }
 

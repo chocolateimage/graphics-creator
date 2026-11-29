@@ -11,7 +11,7 @@ class VideoElement : public Element {
     AnimatableRender *createClass() override;
     AnimatableRender *toRender(const FrameInfo &frameInfo) override;
     QJsonObject serialize() override;
-    void deserialize(const QJsonObject &obj) override;
+    void deserialize(const QJsonObject &obj, int fileVersion) override;
     std::shared_ptr<VideoData> getVideoData(const FrameInfo &frameInfo);
 
     Property<std::string> path{this, "path", ""};

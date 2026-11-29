@@ -163,7 +163,7 @@ class NewMainWindow : public QMainWindow {
     bool loadFrom(const QJsonDocument &document);
     QString openFilePath;
     void setOpenFilePath(const QString &newPath);
-    Element *loadElementFromJson(const QJsonObject &obj);
+    Element *loadElementFromJson(const QJsonObject &obj, int fileVersion);
 
     Scene *scene;
 

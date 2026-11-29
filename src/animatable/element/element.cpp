@@ -128,8 +128,8 @@ QJsonObject Element::serialize() {
     return obj;
 }
 
-void Element::deserialize(const QJsonObject &obj) {
-    Animatable::deserialize(obj);
+void Element::deserialize(const QJsonObject &obj, int fileVersion) {
+    Animatable::deserialize(obj, fileVersion);
     if (obj.contains("id")) {
         id = obj["id"].toString();
     }
@@ -153,7 +153,7 @@ void Element::deserialize(const QJsonObject &obj) {
         }
 
         if (effect) {
-            effect->deserialize(effectObject);
+            effect->deserialize(effectObject, fileVersion);
             addEffect(effect);
         } else {
             KMessageBox::error(nullptr, "Invalid effect " + effectType);

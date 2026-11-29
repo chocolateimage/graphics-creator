@@ -551,7 +551,7 @@ class PropertyBase {
     }
 
     virtual QJsonObject serialize() { return {}; }
-    virtual void deserialize(const QJsonObject &obj) {}
+    virtual void deserialize(const QJsonObject &obj, int fileVersion) {}
 
     // does set(get(frameInfo), frameInfo)
     virtual void addToPosition(const FrameInfo &frameInfo) {}
@@ -724,7 +724,7 @@ template <typename T> class Property : public PropertyBase {
         return obj;
     }
 
-    void deserialize(const QJsonObject &obj) override {
+    void deserialize(const QJsonObject &obj, int fileVersion) override {
         isAnimating = obj["isAnimating"].toBool(false);
         for (auto keyframe : keyframes) {
             delete keyframe;

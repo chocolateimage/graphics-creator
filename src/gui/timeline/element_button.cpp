@@ -1,5 +1,6 @@
 #include "element_button.hpp"
 #include "animatable/element/group_element.hpp"
+#include "shared.hpp"
 #include "timeline.hpp"
 #include <QApplication>
 #include <QClipboard>
@@ -120,7 +121,8 @@ void TimelineElementButton::replacePasteKeyframes() {
     QList<Element *> elements = timelineWidget->scene->selectedElements;
 
     for (auto element : elements) {
-        element->deserializeAnimatable(obj["element"].toObject());
+        element->deserializeAnimatable(obj["element"].toObject(),
+                                       LATEST_FILE_VERSION);
     }
 }
 

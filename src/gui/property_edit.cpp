@@ -4,6 +4,7 @@
 #include "draggable_spinbox.hpp"
 #include "fontcombobox.hpp"
 #include "line.hpp"
+#include "shared.hpp"
 #include <KIconColors>
 #include <KIconLoader>
 #include <QAbstractItemView>
@@ -567,7 +568,7 @@ class PropertyEditCommand : public QUndoCommand {
     bool didDo{false};
 
     void undo() override {
-        property->deserialize(oldObj);
+        property->deserialize(oldObj, LATEST_FILE_VERSION);
         property->animatable->_propertyUpdated(property);
         scene->selectElements(scene->selectedElements); // hack
     }
@@ -576,7 +577,7 @@ class PropertyEditCommand : public QUndoCommand {
             didDo = true;
             return;
         }
-        property->deserialize(newObj);
+        property->deserialize(newObj, LATEST_FILE_VERSION);
         property->animatable->_propertyUpdated(property);
         scene->selectElements(scene->selectedElements); // hack
     }
