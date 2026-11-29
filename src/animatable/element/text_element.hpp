@@ -116,7 +116,7 @@ class TextAnimator : public Animatable, public ICollapsible {
 
     Property<double> x{this, "x", 0};
     Property<double> y{this, "y", 0};
-    Property<double> opacity{this, "opacity", 100};
+    Property<double> opacity{this, "opacity", 0};
     Property<int> letterSpacing{this, "letterSpacing", 0};
     Property<double> strokeWidth{this, "strokeWidth", 0};
     Property<int> fontSize{this, "fontSize", 0};

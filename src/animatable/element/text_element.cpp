@@ -138,7 +138,7 @@ TextAnimatorRender::~TextAnimatorRender() { qDeleteAll(selectors); }
 
 TextAnimator::TextAnimator(TextElement *textElement)
     : textElement(textElement) {
-    opacity.setMin(0);
+    opacity.setMin(-100);
     opacity.setMax(100);
     opacity.suffix = "%";
 }
@@ -199,6 +199,12 @@ QJsonObject TextAnimator::serialize() {
 
 void TextAnimator::deserialize(const QJsonObject &obj, int fileVersion) {
     Animatable::deserialize(obj, fileVersion);
+    if (fileVersion < 2) {
+        for (auto keyframe_ : opacity.keyframes) {
+            auto keyframe = (Keyframe<double> *)(keyframe_);
+            keyframe->value -= 100;
+        }
+    }
     for (auto selectorJson : obj["selectors"].toArray()) {
         QJsonObject selectorObject = selectorJson.toObject();
         TextAnimatorSelector *selector = new TextAnimatorSelector(this);
@@ -268,9 +274,15 @@ TextLayout layoutText(FontManager *fontManager, const TextSpans &spans,
             }
             offsetX += animator->x * percent;
             offsetY += animator->y * percent;
-            item.opacity = std::clamp(
-                lerp(item.opacity, animator->opacity.get() / 100., percent), 0.,
-                1.);
+            double opacity = animator->opacity.get() / 100.;
+            if (opacity < 0) {
+                item.opacity = std::clamp(
+                    lerp(item.opacity, 0., percent * std::abs(opacity)), 0.,
+                    1.);
+            } else if (opacity > 0) {
+                item.opacity = std::clamp(
+                    lerp(item.opacity, 1., percent * opacity), 0., 1.);
+            }
             item.strokeWidth += animator->strokeWidth * percent;
             item.fontSizeOffset += animator->fontSize * percent;
             curX += animator->letterSpacing * percent;
