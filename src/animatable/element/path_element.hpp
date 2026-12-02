@@ -10,6 +10,7 @@ class PathElement : public Element {
     AnimatableRender *createClass() override;
     QRect getRawBoundingBox(const FrameInfo &frameInfo) override;
     bool isResizable() const override { return false; }
+    bool isEditable() const override { return true; }
 
     Property<Brush> fill{this, "fill", Brush::fromColor(Color{0, 0, 0, 0})};
     Property<int> strokeWidth{this, "strokeWidth", 8};

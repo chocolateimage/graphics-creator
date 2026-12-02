@@ -1,5 +1,4 @@
 #include "editor.hpp"
-#include "gui/gui.hpp"
 #include "gui/image_viewer.hpp"
 #include <QApplication>
 #include <QWidget>
@@ -12,8 +11,6 @@ void Editor::repaintParent() { imageViewer->update(); }
 
 void Editor::setStatusTip(const QString &message) {
     imageViewer->setStatusTip(message);
-    QStatusTipEvent event(message);
-    QApplication::sendEvent(mainWindow, &event);
 }
 
 Editor::~Editor() {}

@@ -315,8 +315,9 @@ bool PathElementEditor::mouseMoveEvent(const QPoint &pixelPosition,
 
     Path path = pathElement->path.get(frameInfo);
 
-    setStatusTip(QStringLiteral(
-        "Click to create a point. Click and drag to move control points out."));
+    setStatusTip(
+        QStringLiteral("Click to create a point. Click and drag to move "
+                       "control points out. Right click to finish editing."));
 
     if (event->buttons().testFlag(Qt::MouseButton::LeftButton)) {
         setStatusTip(

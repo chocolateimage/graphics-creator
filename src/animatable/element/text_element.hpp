@@ -153,6 +153,7 @@ class TextElement : public Element {
     QList<TextAnimator *> textAnimators;
 
     QString const typeName() override { return "text"; }
+    bool isEditable() const override { return true; }
 };
 
 class TextElementRender : public ElementRender {

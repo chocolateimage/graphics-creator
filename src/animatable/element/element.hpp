@@ -46,6 +46,7 @@ class Element : public Animatable {
     void removeEffect(Effect *effect);
     void reorderEffect(Effect *effect, int newIndex);
     virtual bool isResizable() const { return true; }
+    virtual bool isEditable() const { return false; }
 
     void setEditMode(bool newMode);
     void setVisible(bool visible);

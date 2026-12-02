@@ -768,6 +768,12 @@ Element *ImageViewer::elementAtPos(const QPoint &pos) {
     return finalElement;
 }
 
+void ImageViewer::setStatusTip(const QString &message) {
+    QWidget::setStatusTip(message);
+    QStatusTipEvent event(message);
+    QApplication::sendEvent(mainWindow, &event);
+}
+
 void ImageViewer::mouseMoveEvent(QMouseEvent *event) {
     if (image.isNull()) {
         return;
@@ -827,6 +833,10 @@ void ImageViewer::mouseMoveEvent(QMouseEvent *event) {
                     resizeY *= -1;
                 }
             }
+            setStatusTip(QStringLiteral("Hold control to resize centered. Hold "
+                                        "shift to resize proportionally"));
+        } else {
+            setStatusTip(QStringLiteral("Hold control to resize centered."));
         }
 
         int targetW = resizeX * resizeMode.sizeX + startResizeRect.width();
@@ -1078,6 +1088,15 @@ void ImageViewer::mouseMoveEvent(QMouseEvent *event) {
 
         update();
 
+        if (moveSpacingMoving) {
+            setStatusTip(QStringLiteral("Current spacing: ") +
+                         QString::number(moveSpacing) + QStringLiteral(" px"));
+        } else {
+            setStatusTip(QStringLiteral(
+                "Hold control to disable snapping. Hold shift to align to one "
+                "direction. Hold right click to adjust spacing."));
+        }
+
         return;
     }
 
@@ -1113,6 +1132,21 @@ void ImageViewer::mouseMoveEvent(QMouseEvent *event) {
     }
 
     updateCursor();
+
+    if (!editor) {
+        if (hoverResizeElement) {
+            setStatusTip(QStringLiteral(""));
+        } else if (hoverElement) {
+            QString statusTip =
+                QStringLiteral("Drag around to move. Click to select.");
+            if (hoverElement->isEditable()) {
+                statusTip += QStringLiteral(" Double click to start editing.");
+            }
+            setStatusTip(statusTip);
+        } else {
+            setStatusTip(QStringLiteral(""));
+        }
+    }
 
     if (!dragging)
         return;
@@ -1449,9 +1483,7 @@ void ImageViewer::mouseDoubleClickEvent(QMouseEvent *event) {
         return;
 
     Element *element = scene->selectedElements.first();
-    // TODO: not check in imageviewer
-    if (dynamic_cast<TextElement *>(element) != nullptr ||
-        dynamic_cast<PathElement *>(element) != nullptr) {
+    if (element->isEditable()) {
         scene->selectedElements.first()->setEditMode(true);
     }
 }

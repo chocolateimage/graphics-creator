@@ -59,6 +59,8 @@ class ImageViewer : public QWidget {
 
     NewMainWindow *mainWindow{nullptr};
 
+    void setStatusTip(const QString &message);
+
   protected:
     TransparentCornerFrame *cornerFrame;
     QToolButton *windowButton;
