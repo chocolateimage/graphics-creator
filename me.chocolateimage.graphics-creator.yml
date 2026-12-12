@@ -31,5 +31,5 @@ modules:
     sources:
       - type: git
         url: https://github.com/chocolateimage/graphics-creator.git
-        tag: v0.6.1
-        commit: 8b85db03ec0e620a1fee088c5bd8a375c49a0fc3
+        tag: v0.7.0
+        commit: 2dcf28627c8e5ad9122ecaf54fcadb190fb839f8
