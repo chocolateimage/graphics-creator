@@ -100,8 +100,16 @@ void TimelineElementButton::copyKeyframes() {
     QClipboard *clipboard = QApplication::clipboard();
     QJsonObject object;
     object["type"] = "elementKeyframes";
-    // TODO: implement serializeAnimatable for effects
     object["element"] = element->serializeAnimatable();
+    QJsonArray effectsArray;
+    for (auto effect : element->effects) {
+        QJsonObject effectInfo;
+        effectInfo["type"] = "effectKeyframes";
+        effectInfo["effectType"] = effect->effectName();
+        effectInfo["effect"] = effect->serializeAnimatable();
+        effectsArray.append(effectInfo);
+    }
+    object["effects"] = effectsArray;
 
     QJsonDocument doc;
     doc.setObject(object);
@@ -123,6 +131,25 @@ void TimelineElementButton::replacePasteKeyframes() {
     for (auto element : elements) {
         element->deserializeAnimatable(obj["element"].toObject(),
                                        LATEST_FILE_VERSION);
+        QJsonArray effectsArray = obj["effects"].toArray();
+        QMap<QString, int> howOftenEffectCameUp;
+        for (QJsonValue effectValue : effectsArray) {
+            QJsonObject effectObject = effectValue.toObject();
+            QString effectType = effectObject["effectType"].toString();
+
+            int cameUpCount = howOftenEffectCameUp.contains(effectType)
+                                  ? howOftenEffectCameUp[effectType]
+                                  : 0;
+
+            Effect *effect = element->getEffect(effectType, cameUpCount);
+            if (effect) {
+                effect->deserializeAnimatable(effectObject["effect"].toObject(),
+                                              LATEST_FILE_VERSION);
+            }
+
+            cameUpCount++;
+            howOftenEffectCameUp[effectType] = cameUpCount;
+        }
     }
 }
 

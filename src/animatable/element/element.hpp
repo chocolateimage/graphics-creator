@@ -45,6 +45,7 @@ class Element : public Animatable {
     void insertEffect(Effect *effect, int index);
     void removeEffect(Effect *effect);
     void reorderEffect(Effect *effect, int newIndex);
+    Effect *getEffect(const QString &effectType, int nthEffect);
     virtual bool isResizable() const { return true; }
     virtual bool isEditable() const { return false; }
 

@@ -79,5 +79,6 @@ void Animatable::deserializeAnimatable(const QJsonObject &obj,
         QJsonObject propertyObj = propertiesObj[key].toObject();
         property->deserialize(propertyObj, fileVersion);
         _propertyUpdated(property);
+        _propertyIsAnimatingUpdated(property);
     }
 }

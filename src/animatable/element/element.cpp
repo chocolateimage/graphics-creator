@@ -95,6 +95,19 @@ void Element::reorderEffect(Effect *effect, int newIndex) {
     emit effectListUpdated();
 }
 
+Effect *Element::getEffect(const QString &effectType, int nthEffect) {
+    int count = 0;
+    for (auto effect : effects) {
+        if (effect->effectName() == effectType) {
+            if (nthEffect == count) {
+                return effect;
+            }
+            count += 1;
+        }
+    }
+    return nullptr;
+}
+
 void Element::setEditMode(bool newMode) {
     if (newMode == editMode)
         return;
