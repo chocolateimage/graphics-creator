@@ -4,7 +4,7 @@
 ; Non-commercial use only
 
 #define MyAppName "Graphics Creator"
-#define MyAppVersion "0.6.1"
+#define MyAppVersion "0.7.0"
 #define MyAppPublisher "Graphics Creator"
 #define MyAppURL "https://github.com/chocolateimage/graphics-creator"
 #define MyAppExeName "graphics-creator.exe"
