@@ -17,10 +17,19 @@ class TextElementEditor : public Editor {
                       TextElement *textElement, ImageViewer *parent);
     ~TextElementEditor();
 
+    QPoint offset();
+
     void relayout();
     void passKeyEvent(QKeyEvent *keyEvent) override;
     void paint(QPainter &painter) override;
     bool shouldTransformPainter() override { return true; };
+
+    bool mousePressEvent(const QPoint &pixelPosition,
+                         QMouseEvent *event) override;
+    bool mouseMoveEvent(const QPoint &pixelPosition,
+                        QMouseEvent *event) override;
+    bool mouseReleaseEvent(const QPoint &pixelPosition,
+                           QMouseEvent *event) override;
 
     TextLayout layout;
 
@@ -48,6 +57,11 @@ class TextElementEditor : public Editor {
     TextSpan tempSpan{};
 
     bool debug{false};
+
+    bool hoveringText{false};
+
+    int getSelectionIndexFromPosition(const QPoint &pixelPosition);
+    int mouseSelectionStart{0};
 
   private slots:
     void setFont();

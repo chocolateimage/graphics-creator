@@ -1430,9 +1430,6 @@ void ImageViewer::mouseReleaseEvent(QMouseEvent *event) {
                     newSelected.append(shiftSelectElement);
                 }
                 scene->selectElements(newSelected);
-            } else {
-                // hack to make properties panel update
-                scene->selectElements(scene->selectedElements);
             }
             if (!scene->selectedElements.isEmpty()) {
                 hoverElement = scene->selectedElements[0];
@@ -1476,6 +1473,8 @@ void ImageViewer::mouseReleaseEvent(QMouseEvent *event) {
             moveSpacingMoving = false;
         }
     }
+
+    update();
 }
 
 void ImageViewer::mouseDoubleClickEvent(QMouseEvent *event) {

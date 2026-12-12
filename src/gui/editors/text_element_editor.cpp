@@ -80,6 +80,11 @@ TextElementEditor::TextElementEditor(NewMainWindow *mainWindow, Scene *scene,
     relayout();
 }
 
+QPoint TextElementEditor::offset() {
+    FrameInfo frameInfo{scene->currentFrame};
+    return textElement->getBoundingBox(frameInfo).topLeft();
+}
+
 void TextElementEditor::loadValues() {
     TextSpans spans = textElement->text.get({scene->currentFrame});
 
@@ -513,6 +518,129 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
 
     textElement->text.set(spans, {scene->currentFrame});
     relayout();
+}
+
+int TextElementEditor::getSelectionIndexFromPosition(
+    const QPoint &pixelPosition) {
+
+    QPoint offset = this->offset();
+    QPoint pos = pixelPosition - offset;
+    if (pos.y() < 0) {
+        return 0;
+    }
+
+    pos.setY(pos.y() - layout.lineHeights[0]);
+
+    int index = 0;
+    int lineAtPosition = layout.lineHeights.length() - 1;
+    int firstIndexInLine = -1;
+    int lastIndexInLine = 0;
+
+    int y = 0;
+    for (int i = 0; i < layout.lineHeights.length(); i++) {
+        if (pos.y() < y) {
+            lineAtPosition = i;
+            break;
+        }
+        y += layout.lineHeights[i];
+    }
+
+    for (const auto &item : layout.items) {
+        int height = layout.lineHeights[item.line];
+        QRect rect = {item.startPoint.x(), item.startPoint.y() - height,
+                      item.selectionEndPoint.x() - item.startPoint.x(), height};
+
+        if (rect.contains(pos)) {
+            if (pos.x() > rect.x() + rect.width() / 2) {
+                if (index < layout.items.length() - 1) {
+                    if (layout.items[index + 1].line == item.line) {
+                        return index + 1;
+                    }
+                } else {
+                    return index + 1;
+                }
+            }
+            return index;
+        }
+
+        if (item.line == lineAtPosition) {
+            if (firstIndexInLine == -1) {
+                firstIndexInLine = index;
+            }
+            lastIndexInLine = index;
+        }
+
+        index++;
+    }
+
+    if (lineAtPosition == layout.lineHeights.length() - 1) {
+        // Hack for last line because there's no new line item item there
+        lastIndexInLine = layout.items.length();
+    }
+
+    if (firstIndexInLine == -1)
+        firstIndexInLine = 0;
+
+    if (pos.x() < 0) {
+        return firstIndexInLine;
+    } else {
+        return lastIndexInLine;
+    }
+}
+
+bool TextElementEditor::mousePressEvent(const QPoint &pixelPosition,
+                                        QMouseEvent *event) {
+    if (hoveringText && event->button() == Qt::LeftButton) {
+        mouseSelectionStart = getSelectionIndexFromPosition(pixelPosition);
+        selectionStart = mouseSelectionStart;
+        selectionLength = 0;
+        selectionAnchorLeft = false;
+        repaintParent();
+        return true;
+    }
+    return false;
+}
+
+bool TextElementEditor::mouseMoveEvent(const QPoint &pixelPosition,
+                                       QMouseEvent *event) {
+    QRect rect = textElement->getBoundingBox({scene->currentFrame});
+
+    if (event->buttons() & Qt::LeftButton) {
+        if (hoveringText) {
+            int selectionEnd = getSelectionIndexFromPosition(pixelPosition);
+            if (selectionEnd < mouseSelectionStart) {
+                selectionStart = selectionEnd;
+                selectionLength = mouseSelectionStart - selectionEnd;
+                selectionAnchorLeft = true;
+            } else {
+                selectionStart = mouseSelectionStart;
+                selectionLength = selectionEnd - mouseSelectionStart;
+                selectionAnchorLeft = false;
+            }
+        }
+    } else {
+        hoveringText = false;
+        if (rect.adjusted(16, 16, -16, -16).contains(pixelPosition)) {
+            hoveringText = true;
+            cursor = Qt::CursorShape::IBeamCursor;
+        } else if (rect.contains(pixelPosition)) {
+            cursor = Qt::CursorShape::OpenHandCursor;
+        } else {
+            cursor = Qt::CursorShape::BlankCursor;
+        }
+
+        emit cursorChanged();
+    }
+
+    return false;
+}
+
+bool TextElementEditor::mouseReleaseEvent(const QPoint &pixelPosition,
+                                          QMouseEvent *event) {
+    if (hoveringText) {
+        return true;
+    }
+    return false;
 }
 
 TextElementEditor::~TextElementEditor() { dockWidget->deleteDockWidget(); }
