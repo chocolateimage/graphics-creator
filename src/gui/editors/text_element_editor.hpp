@@ -51,6 +51,7 @@ class TextElementEditor : public Editor {
     BrushInput *strokeInput;
     QComboBox *strokeLineJoin;
     QListWidget *debugListWidget;
+    QTimer *updateTimer;
 
     void setSpanProperties(std::function<void(TextSpan &)> func);
 
@@ -63,6 +64,10 @@ class TextElementEditor : public Editor {
     int getSelectionIndexFromPosition(const QPoint &pixelPosition);
     int mouseSelectionStart{0};
 
+    bool cursorBlinkShowing{true};
+    int64_t lastCursorBlink{0};
+    void resetCursorBlink();
+
   private slots:
     void setFont();
     void setFontSize(int newValue);
@@ -71,4 +76,6 @@ class TextElementEditor : public Editor {
     void setStrokeWidth(double newValue);
     void setStroke(Brush value);
     void setStrokeLineJoin(int value);
+
+    void updateTimerTicked();
 };

@@ -77,6 +77,14 @@ TextElementEditor::TextElementEditor(NewMainWindow *mainWindow, Scene *scene,
         ads::CDockWidget::DockWidgetFeature::DockWidgetClosable, false);
     mainWindow->dockManager->addDockWidgetTabToArea(
         dockWidget, mainWindow->propertiesDockWidget->dockAreaWidget());
+
+    updateTimer = new QTimer(this);
+    updateTimer->setInterval(50);
+    connect(updateTimer, &QTimer::timeout, this,
+            &TextElementEditor::updateTimerTicked);
+    updateTimer->start();
+    resetCursorBlink();
+
     relayout();
 }
 
@@ -245,24 +253,8 @@ void TextElementEditor::paint(QPainter &painter) {
     } else {
         painter.translate(0, layout.lineHeights[0]);
     }
-    if (selectionLength == 0) {
-        QPoint cursorPoint = {0, 0};
-        int height = 128;
-        if (selectionStart > 0) {
-            auto &item = layout.items[selectionStart - 1];
-            cursorPoint = item.endPoint;
-            height = item.height;
-        } else {
-            cursorPoint = QPoint{offsetX, 0};
-        }
-        if (selectionLength == 0) {
-            height = tempSpan.fontSize;
-        }
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(QColor(255, 0, 0, 255));
-        painter.drawRect(QRectF(cursorPoint.x(), cursorPoint.y() - height,
-                                2. / scale, height));
-    } else {
+
+    if (selectionLength > 0) {
         for (int i = selectionStart; i < selectionStart + selectionLength;
              i++) {
             auto &item = layout.items[i];
@@ -277,6 +269,30 @@ void TextElementEditor::paint(QPainter &painter) {
             painter.setBrush(color);
             painter.drawRect(rect);
         }
+    }
+    if (cursorBlinkShowing) {
+        QPoint cursorPoint = {0, 0};
+        int height = 128;
+        int cursorIndex = selectionStart;
+
+        if (selectionLength > 0 && !selectionAnchorLeft) {
+            cursorIndex += selectionLength;
+        }
+
+        if (cursorIndex > 0) {
+            auto &item = layout.items[cursorIndex - 1];
+            cursorPoint = item.endPoint;
+            height = item.height;
+        } else {
+            cursorPoint = QPoint{offsetX, 0};
+        }
+        if (selectionLength == 0) {
+            height = tempSpan.fontSize;
+        }
+        painter.setPen(QPen(Qt::black, 1));
+        painter.setBrush(QColor(255, 255, 255));
+        painter.drawRect(QRectF(cursorPoint.x(), cursorPoint.y() - height,
+                                2. / scale, height));
     }
 
     if (debug) {
@@ -323,6 +339,7 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
             }
 
             textElement->text.set(spans, {scene->currentFrame});
+            resetCursorBlink();
             relayout();
             return;
         }
@@ -358,12 +375,14 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
             delete keyEvent;
             index++;
         }
+        resetCursorBlink();
         return;
     }
 
     if (keyEvent == QKeySequence::SelectAll) {
         selectionStart = 0;
         selectionLength = spans.spans.length();
+        resetCursorBlink();
         relayout();
         return;
     }
@@ -390,6 +409,7 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
             }
         }
         relayout();
+        resetCursorBlink();
         return;
     }
     if (keyEvent->key() == Qt::Key_Right) {
@@ -414,6 +434,7 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
             selectionLength = 0;
         }
         relayout();
+        resetCursorBlink();
         return;
     }
 
@@ -426,6 +447,7 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
 
         textElement->text.set(spans, {scene->currentFrame});
         relayout();
+        resetCursorBlink();
         return;
     }
 
@@ -439,6 +461,7 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
 
         textElement->text.set(spans, {scene->currentFrame});
         relayout();
+        resetCursorBlink();
         return;
     }
 
@@ -518,6 +541,7 @@ void TextElementEditor::passKeyEvent(QKeyEvent *keyEvent) {
 
     textElement->text.set(spans, {scene->currentFrame});
     relayout();
+    resetCursorBlink();
 }
 
 int TextElementEditor::getSelectionIndexFromPosition(
@@ -617,6 +641,7 @@ bool TextElementEditor::mouseMoveEvent(const QPoint &pixelPosition,
                 selectionLength = selectionEnd - mouseSelectionStart;
                 selectionAnchorLeft = false;
             }
+            resetCursorBlink();
         }
     } else {
         hoveringText = false;
@@ -641,6 +666,23 @@ bool TextElementEditor::mouseReleaseEvent(const QPoint &pixelPosition,
         return true;
     }
     return false;
+}
+
+void TextElementEditor::resetCursorBlink() {
+    cursorBlinkShowing = true;
+    lastCursorBlink = QDateTime::currentMSecsSinceEpoch();
+    repaintParent();
+}
+
+void TextElementEditor::updateTimerTicked() {
+    int cursorFlashTime = QApplication::cursorFlashTime();
+    int currentTime = QDateTime::currentMSecsSinceEpoch();
+    int cursorBlinkElapsed = currentTime - lastCursorBlink;
+    if (cursorBlinkElapsed > cursorFlashTime / 2) {
+        cursorBlinkShowing = !cursorBlinkShowing;
+        lastCursorBlink = currentTime;
+        repaintParent();
+    }
 }
 
 TextElementEditor::~TextElementEditor() { dockWidget->deleteDockWidget(); }
