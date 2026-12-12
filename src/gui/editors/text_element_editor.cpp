@@ -90,7 +90,15 @@ TextElementEditor::TextElementEditor(NewMainWindow *mainWindow, Scene *scene,
 
 QPoint TextElementEditor::offset() {
     FrameInfo frameInfo{scene->currentFrame};
-    return textElement->getBoundingBox(frameInfo).topLeft();
+    int alignment = textElement->alignment.get(frameInfo);
+    int offsetX = 0;
+    if (alignment == 1) {
+        offsetX = layout.width / -2;
+    } else if (alignment == 2) {
+        offsetX = -layout.width;
+    }
+    return textElement->getBoundingBox(frameInfo).topLeft() -
+           QPoint(offsetX, 0);
 }
 
 void TextElementEditor::loadValues() {
@@ -289,7 +297,7 @@ void TextElementEditor::paint(QPainter &painter) {
         if (selectionLength == 0) {
             height = tempSpan.fontSize;
         }
-        painter.setPen(QPen(Qt::black, 1));
+        painter.setPen(QPen(Qt::black, 1. / scale));
         painter.setBrush(QColor(255, 255, 255));
         painter.drawRect(QRectF(cursorPoint.x(), cursorPoint.y() - height,
                                 2. / scale, height));
@@ -619,7 +627,8 @@ bool TextElementEditor::mousePressEvent(const QPoint &pixelPosition,
         selectionStart = mouseSelectionStart;
         selectionLength = 0;
         selectionAnchorLeft = false;
-        repaintParent();
+        resetCursorBlink();
+        relayout();
         return true;
     }
     return false;
@@ -642,6 +651,7 @@ bool TextElementEditor::mouseMoveEvent(const QPoint &pixelPosition,
                 selectionAnchorLeft = false;
             }
             resetCursorBlink();
+            relayout();
         }
     } else {
         hoveringText = false;
@@ -662,7 +672,7 @@ bool TextElementEditor::mouseMoveEvent(const QPoint &pixelPosition,
 
 bool TextElementEditor::mouseReleaseEvent(const QPoint &pixelPosition,
                                           QMouseEvent *event) {
-    if (hoveringText) {
+    if (hoveringText && event->button() == Qt::LeftButton) {
         return true;
     }
     return false;
